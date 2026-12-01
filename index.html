@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>ISMAIIIIL@tryhard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Press+Start+2P&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#000;--p:#0a0b12;--line:#292e42;--tx:#c0caf5;--dim:#565f89;--blue:#7aa2f7;--pur:#bb9af7;--grn:#9ece6a;--yel:#e0af68;--red:#f7768e;--cyn:#7dcfff}
+*{box-sizing:border-box;margin:0;image-rendering:pixelated}
+html,body{height:100%;background:var(--bg);color:var(--tx);font:14px/1.5 'JetBrains Mono',ui-monospace,monospace}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.px{font-family:'Press Start 2P',monospace;font-size:10px;line-height:1.8}
+header{padding:14px 14px 6px}
+header .px{color:var(--grn)}
+#clock{color:var(--dim);font-size:12px}
+nav{display:flex;gap:6px;padding:8px 14px;position:sticky;top:env(safe-area-inset-top);background:var(--bg);z-index:5;overflow-x:auto}
+nav button{flex:1;white-space:nowrap}
+button,input,select{font:inherit;color:var(--tx);background:var(--bg);border:2px solid var(--line);padding:8px 10px;border-radius:0}
+button{cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.on{border-color:var(--blue);color:var(--blue);box-shadow:3px 3px 0 var(--blue)}
+:focus-visible{outline:2px solid var(--cyn);outline-offset:2px}
+main{padding:6px 14px 40px;max-width:760px;margin:auto}
+section{display:none}section.on{display:block}
+.box{background:var(--p);border:2px solid var(--line);box-shadow:4px 4px 0 var(--line);padding:12px;margin:12px 0}
+.box>h2{font-family:'Press Start 2P',monospace;font-size:10px;color:var(--pur);margin-bottom:10px;font-weight:400}
+.row{display:flex;gap:8px;align-items:center;margin:6px 0}
+.row input{flex:1;min-width:0}
+.ev{display:flex;gap:10px;padding:6px 0;border-bottom:2px dotted var(--line)}
+.ev:last-child{border:0}
+.ev .t{color:var(--cyn);min-width:98px}
+.ev.now{color:var(--grn)}.ev.now .t{color:var(--grn)}
+.ev.past{color:var(--dim)}.ev.past .t{color:var(--dim)}
+.dim{color:var(--dim)}
+.bar{height:16px;border:2px solid var(--line);background:var(--bg);flex:1;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--grn) 0 8px,#000 8px 10px)}
+.task{display:flex;gap:10px;align-items:center;padding:5px 0}
+.task .chk{width:20px;height:20px;border:2px solid var(--blue);flex:none;cursor:pointer;display:grid;place-items:center;color:#000}
+.task.done .chk{background:var(--grn);border-color:var(--grn)}
+.task.done span{text-decoration:line-through;color:var(--dim)}
+.task span{flex:1}
+.x{color:var(--red);border:0;box-shadow:none;padding:2px 8px;background:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{border:2px solid var(--line);padding:10px;text-align:center}
+.stat b{display:block;font-family:'Press Start 2P',monospace;font-size:16px;margin:6px 0}
+.chart{display:flex;align-items:flex-end;gap:6px;height:130px;border-bottom:2px solid var(--line)}
+.col{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
+.col i{flex:1;display:block;min-height:2px}
+.lbl{display:flex;gap:6px;font-size:10px;color:var(--dim)}.lbl span{flex:1;text-align:center}
+.mod{padding:8px 0;border-bottom:2px dotted var(--line)}
+.mod:last-child{border:0}
+small{color:var(--dim)}
+.tw{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;min-width:720px;width:100%;font-size:11px}
+th,td{border:2px solid var(--line);padding:4px;vertical-align:top}
+th{color:var(--blue);background:var(--bg)}
+td.k{color:var(--cyn);white-space:nowrap;width:78px}
+td.now,th.now{border-color:var(--grn)}
+tr.ps td{color:var(--dim);background:var(--p);text-align:center}
+tr.lg td{background:#07080f}
+.ec{margin-bottom:4px;padding:2px 3px;border-left:3px solid var(--pur)}
+.lg input{width:100%;min-width:48px;padding:4px;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="px">&gt; ISMAIIIIL@tryhard<span id="cur">_</span></div><div id="clock"></div></header>
+<nav id="nav">
+<button data-t="today" class="on">AUJ.</button><button data-t="edt">EDT</button><button data-t="mods">MODULES</button><button data-t="dash">DASH</button><button data-t="cfg">SYNC</button>
+</nav>
+<main>
+<section id="today" class="on">
+<div class="box"><h2>QUEST LOG</h2><div class="row"><div class="bar"><i id="xp"></i></div><span id="xpt">0%</span></div></div>
+<div class="box"><h2>EMPLOI DU TEMPS</h2><div id="sched"></div></div>
+<div class="box"><h2>TÂCHES DU JOUR</h2><div id="tasks"></div>
+<div class="row"><input id="nt" placeholder="nouvelle tâche..." autocomplete="off"><button id="addt">+</button></div></div>
+<div class="box"><h2>AJOUTER UN COURS</h2>
+<div class="row"><input id="ed" type="date"><input id="eh" placeholder="08:30-10:00"></div>
+<div class="row"><input id="en" placeholder="matière / salle"><button id="adde">+</button></div></div>
+</section>
+
+<section id="edt">
+<div class="box"><h2>EDT COMPLET</h2>
+<div class="row"><button id="wp">&lt;</button><button id="wn">&gt;</button><button id="wt">AUJ.</button><span id="wl" class="dim"></span></div>
+<div class="tw"><table id="tb"></table></div>
+</div>
+</section>
+
+<section id="mods">
+<div class="box"><h2>PROGRESSION DES MODULES</h2><div id="modl"></div>
+<div class="row"><input id="mn" placeholder="nom du module"><input id="mt" type="number" min="1" placeholder="chapitres" style="max-width:110px"><button id="addm">+</button></div></div>
+</section>
+
+<section id="dash">
+<div class="box"><h2>LOG DU JOUR</h2>
+<div class="row"><span class="dim" style="min-width:90px">sommeil (h)</span><input id="sl" type="number" step="0.25" min="0" max="24"></div>
+<div class="row"><button id="savel">SAVE</button></div></div>
+<div class="box"><h2>STATS 7 JOURS</h2><div class="grid" id="stats"></div></div>
+<div class="box"><h2>SOMMEIL (7 JOURS)</h2><div class="chart" id="chart"></div><div class="lbl" id="lbl"></div></div>
+<div class="box"><h2>AVANCEMENT PAR MODULE</h2><div id="dm"></div></div>
+</section>
+
+<section id="cfg">
+<div class="box"><h2>SYNC EXCEL</h2>
+<p class="dim">Charge l'EDT .xlsx de Centrale (une feuille par semaine). Choisis ton groupe TD et ton groupe de langue pour filtrer les séances de groupe.</p>
+<div class="row"><span class="dim" style="min-width:110px">groupe TD</span><input id="td" type="number" min="1" max="6"></div>
+<div class="row"><span class="dim" style="min-width:110px">groupe langue</span><input id="gr" type="number" min="1" max="12"></div>
+<div class="row"><input id="fi" type="file" accept=".xlsx,.xls,.csv"></div>
+<p class="dim" style="margin-top:10px">Ou lien de téléchargement direct (si ton école l'autorise) :</p>
+<div class="row"><input id="url" placeholder="https://..."><button id="fetchb">FETCH</button></div>
+<div class="row"><span id="msg"></span></div>
+<div class="row"><small id="last"></small></div></div>
+<div class="box"><h2>RAPPELS</h2>
+<p class="dim">Rappels : cours (avant le début), réveil 07:00, repos 17:45, biblio 19:15, dîner 22:00, sommeil 22:45.</p>
+<div class="row"><span class="dim" style="min-width:110px">avant cours (min)</span><input id="lead" type="number" min="0" max="120"></div>
+<div class="row"><button id="nloc">NOTIFS LOCALES</button><button id="nntfy">NTFY</button><button id="ntest">TEST</button></div>
+<div class="row"><small id="nst"></small></div>
+<p class="dim" style="margin-top:8px">Locales : l'appli doit rester ouverte/installée en arrière-plan. NTFY (recommandé) : installe l'app ntfy sur ton tel et abonne-toi au topic <b id="topic" style="color:var(--cyn)"></b> ; les rappels sont programmés sur le serveur et arrivent même appli fermée (48h à l'avance, ouvre l'appli au moins tous les 2 jours).</p></div>
+<div class="box"><h2>DONNÉES</h2><div class="row"><button id="exp">EXPORT</button><button id="imp">IMPORT</button><button id="rst" style="color:var(--red)">RESET</button></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const K='tryhard-v1';
+let S={events:[],tasks:[],mods:[],log:{},url:'',last:'',td:1,gr:1,lead:10,local:0,ntfy:0,topic:'',sent:{},fired:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const iso=d=>{const z=new Date(d.getTime()-d.getTimezoneOffset()*6e4);return z.toISOString().slice(0,10)};
+const today=()=>iso(new Date());
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hm=s=>{const m=String(s||'').match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i);return m?(+m[1])*60+(+(m[2]||0)):null};
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('nav button,section').forEach(e=>e.classList.remove('on'));
+ b.classList.add('on');$('#'+b.dataset.t).classList.add('on');render()});
+
+function tick(){const d=new Date();$('#clock').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+setInterval(()=>{tick();renderSched()},30000);tick();
+setInterval(()=>$('#cur').style.opacity=$('#cur').style.opacity==='0'?1:0,550);
+
+function renderSched(){
+ const ev=S.events.filter(e=>e.d===today()&&(e.td==null||e.td==S.td)&&(e.gr==null||e.gr==S.gr)).sort((a,b)=>(a.s??0)-(b.s??0));
+ const n=new Date(),now=n.getHours()*60+n.getMinutes();
+ $('#sched').innerHTML=ev.length?ev.map(e=>{
+  const c=e.e!=null&&now>=e.e?'past':(e.s!=null&&now>=e.s&&(e.e==null||now<e.e)?'now':'');
+  return `<div class="ev ${c}"><span class="t">${esc(e.h||'')}</span><span>${esc(e.n)}</span></div>`}).join(''):'<span class="dim">Rien de prévu aujourd\'hui.</span>';
+}
+function renderTasks(){
+ const t=S.tasks.filter(x=>x.d===today());
+ $('#tasks').innerHTML=t.length?t.map((x,i)=>`<div class="task ${x.ok?'done':''}"><div class="chk" data-i="${S.tasks.indexOf(x)}">${x.ok?'✓':''}</div><span>${esc(x.t)}</span><button class="x" data-del="${S.tasks.indexOf(x)}">x</button></div>`).join(''):'<span class="dim">Aucune tâche. Ajoutes-en une.</span>';
+ const p=t.length?Math.round(t.filter(x=>x.ok).length/t.length*100):0;
+ $('#xp').style.width=p+'%';$('#xpt').textContent=p+'%';
+}
+function renderMods(){
+ $('#modl').innerHTML=S.mods.length?S.mods.map((m,i)=>{const p=Math.round(m.done/m.tot*100);
+  return `<div class="mod"><div>${esc(m.n)} <small>${m.done}/${m.tot} chap.</small></div><div class="row"><button data-m="${i}" data-v="-1">-</button><div class="bar"><i style="width:${p}%"></i></div><button data-m="${i}" data-v="1">+</button><span style="min-width:40px">${p}%</span><button class="x" data-md="${i}">x</button></div></div>`}).join(''):'<span class="dim">Ajoute un module avec son nombre de chapitres.</span>';
+}
+function renderDash(){
+ const l=S.log[today()]||{};$('#sl').value=l.sl??'';
+ const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+ const v=days.map(d=>S.log[iso(d)]||{});
+ const avg=k=>{const a=v.map(x=>x[k]).filter(x=>x!=null);return a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'-'};
+ const sl=avg('sl');
+ $('#stats').innerHTML=`<div class="stat">sommeil moy.<b style="color:var(--blue)">${sl}h</b></div><div class="stat">tâches faites<b style="color:var(--grn)">${S.tasks.filter(x=>x.d===today()&&x.ok).length}/${S.tasks.filter(x=>x.d===today()).length}</b></div>`;
+ $('#chart').innerHTML=v.map(x=>`<div class="col"><i style="height:${(x.sl||0)/12*100}%;background:var(--blue)"></i></div>`).join('');
+ $('#lbl').innerHTML=days.map((d,i)=>`<span>${d.toLocaleDateString('fr-FR',{weekday:'short'}).slice(0,3)}<br>${v[i].sl??'-'}h</span>`).join('');
+ $('#dm').innerHTML=S.mods.length?`<div class="chart">${S.mods.map(m=>{const p=Math.round(m.done/m.tot*100);return `<div class="col" style="flex-direction:column;justify-content:flex-end;align-items:stretch"><small style="text-align:center;height:16px">${p}%</small><i style="flex:none;height:calc((100% - 16px)*${p}/100);min-height:2px;background:var(--grn)"></i></div>`}).join('')}</div><div class="lbl">${S.mods.map(m=>`<span title="${esc(m.n)}">${esc(m.n.slice(0,8))}</span>`).join('')}</div>`:'<span class="dim">Ajoute des modules dans l\'onglet MODULES.</span>';
+}
+
+let wo=0;
+function renderEdt(){
+ const m=new Date();m.setHours(12,0,0,0);m.setDate(m.getDate()-((m.getDay()+6)%7)+wo*7);
+ const days=[...Array(6)].map((_,i)=>{const d=new Date(m);d.setDate(m.getDate()+i);return d}),ds=days.map(iso),t0=today();
+ const ev=S.events.filter(e=>ds.includes(e.d)&&(e.td==null||e.td==S.td)&&(e.gr==null||e.gr==S.gr));
+ const SL=[[510,615],[630,735],[840,945],[960,1065]];
+ const inS=(e,s)=>e.s!=null&&e.s>=s[0]-15&&e.s<s[1];
+ const list=(d,f,tm)=>ev.filter(e=>e.d===d&&f(e)).sort((a,b)=>(a.s??0)-(b.s??0)).map(e=>`<div class="ec">${tm&&e.h?esc(e.h)+' ':''}${esc(e.n)}</div>`).join('');
+ const c=d=>d===t0?' class="now"':'';
+ const lg=(k,l)=>`<tr class="lg"><td class="k">${l}</td>${ds.map(d=>`<td${c(d)}><input type="number" step="0.25" min="0" max="24" data-d="${d}" data-k="${k}" value="${(S.log[d]||{})[k]??''}"></td>`).join('')}</tr>`;
+ const ps=(l)=>`<tr class="ps"><td colspan="7">${l}</td></tr>`;
+ let r=`<tr><th></th>${days.map((d,i)=>`<th${c(ds[i])}>${d.toLocaleDateString('fr-FR',{weekday:'short'})} ${d.getDate()}/${d.getMonth()+1}</th>`).join('')}</tr>`;
+ SL.forEach((s,i)=>{
+  r+=`<tr><td class="k">${f2(s[0])}<br>${f2(s[1])}</td>${ds.map(d=>`<td${c(d)}>${list(d,e=>inS(e,s))}</td>`).join('')}</tr>`;
+  if(i===0)r+=ps('10:15-10:30 pause');
+  if(i===1)r+=ps('12:15-14:00 pause déjeuner');
+  if(i===2)r+=ps('15:45-16:00 pause')});
+ const bk=(t,l,c)=>`<tr class="ps"><td class="k">${t}</td><td colspan="6" style="color:${c};text-align:left">${l}</td></tr>`;
+ r+=bk('17:45<br>19:15','repos','var(--grn)')+bk('19:15<br>22:00','travail à la bibliothèque','var(--blue)')+bk('22:00<br>22:45','dîner','var(--yel)')+bk('23:00<br>07:00','sommeil (8h)','var(--pur)');
+ $('#tb').innerHTML=r;
+ $('#wl').textContent=days[0].toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' - '+days[5].toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+}
+$('#wp').onclick=()=>{wo--;renderEdt()};$('#wn').onclick=()=>{wo++;renderEdt()};$('#wt').onclick=()=>{wo=0;renderEdt()};
+$('#tb').onchange=e=>{const i=e.target;if(!i.dataset.d)return;const l=S.log[i.dataset.d]=S.log[i.dataset.d]||{};l[i.dataset.k]=i.value===''?null:+i.value;save();renderDash()};
+function render(){renderEdt();renderSched();renderTasks();renderMods();renderDash();$('#last').textContent=S.last?'dernière sync : '+S.last+' ('+S.events.length+' cours)':'';$('#url').value=S.url||'';$('#td').value=S.td;$('#gr').value=S.gr}
+$('#td').onchange=$('#gr').onchange=()=>{S.td=+$('#td').value||1;S.gr=+$('#gr').value||1;save();renderSched()};
+
+$('#addt').onclick=()=>{const t=$('#nt').value.trim();if(!t)return;S.tasks.push({t,d:today(),ok:0});$('#nt').value='';save();renderTasks()};
+$('#nt').onkeydown=e=>{if(e.key==='Enter')$('#addt').click()};
+$('#tasks').onclick=e=>{const c=e.target.closest('.chk'),x=e.target.closest('[data-del]');
+ if(c){S.tasks[+c.dataset.i].ok^=1}else if(x){S.tasks.splice(+x.dataset.del,1)}else return;save();renderTasks()};
+$('#addm').onclick=()=>{const n=$('#mn').value.trim(),t=+$('#mt').value;if(!n||t<1)return;S.mods.push({n,tot:t,done:0});$('#mn').value=$('#mt').value='';save();renderMods()};
+$('#modl').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m!=null){const m=S.mods[+b.dataset.m];m.done=Math.max(0,Math.min(m.tot,m.done+ +b.dataset.v))}
+ else if(b.dataset.md!=null){S.mods.splice(+b.dataset.md,1)}
+ save();renderMods()};
+$('#savel').onclick=()=>{S.log[today()]={sl:$('#sl').value===''?null:+$('#sl').value};save();renderDash()};
+$('#ed').value=today();
+$('#adde').onclick=()=>{const d=$('#ed').value,h=$('#eh').value.trim(),n=$('#en').value.trim();if(!d||!n)return;
+ const [a,b]=h.split('-');S.events.push({d,h,n,s:hm(a),e:hm(b),man:1});$('#en').value=$('#eh').value='';save();renderSched()};
+
+// ---- Excel import (EDT en grille Centrale) ----
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+function toDate(v){
+ if(v instanceof Date)return iso(new Date(v.getTime()+432e5));
+ if(typeof v==='number'&&v>30000)return iso(new Date(Math.round((v-25569)*864e5)+432e5));
+ const m=String(v||'').match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);
+ if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}
+ const i=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return i?i[0]:null}
+const f2=m=>m==null?'':String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const T=(h,m)=>(+h)*60+(+(m||0));
+function parseWb(wb){
+ const out=[],dre=/^(lun|mar|mer|jeu|ven|sam|dim)/,isD=c=>typeof c==='string'&&norm(c).length<8&&dre.test(norm(c));
+ wb.SheetNames.forEach(sn=>{
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});
+  const hr=rows.findIndex(r=>r.filter(isD).length>=3);if(hr<0)return;
+  const dc=[];rows[hr].forEach((c,i)=>{if(isD(c)){const d=toDate((rows[hr+1]||[])[i]);if(d)dc.push({i,d})}});
+  if(!dc.length)return;
+  let slot=null;
+  rows.slice(hr+2).forEach(r=>{
+   const a=String(r[0]||'').replace(/\s+/g,' ');
+   const sm=a.match(/(\d{1,2})\s*h\s*(\d{2})?\s*à\s*(\d{1,2})\s*h\s*(\d{2})?/i);
+   if(sm)slot=[T(sm[1],sm[2]),T(sm[3],sm[4])];
+   r.forEach((c,i)=>{
+    if(i<1||typeof c!=='string')return;
+    let t=c.replace(/\t/g,' ').trim();if(!t)return;
+    let col=null;dc.forEach(x=>{if(x.i<=i)col=x});
+    if(!col||i>dc[dc.length-1].i+1)return;
+    let s=null,e=null;
+    const tm=t.match(/(\d{1,2})\s*h\s*(\d{2})?\s*(?:-|–|à)\s*(\d{1,2})\s*h\s*(\d{2})?/i);
+    if(tm){s=T(tm[1],tm[2]);e=T(tm[3],tm[4]);t=t.replace(tm[0],' ')}
+    else{const t1=t.match(/(?:^|\n)\s*(\d{1,2})\s*h\s*(\d{2})?(?=\s|$)/i);
+     if(t1){s=T(t1[1],t1[2]);t=t.replace(t1[0],' ')}
+     else if(slot){s=slot[0];e=slot[1]}}
+    const ev={d:col.d,s,e};
+    let g=t.match(/^\s*GR(?:P)?TD\s*(\d+)\s*-?\s*/i);
+    if(g){ev.td=+g[1];t=t.slice(g[0].length)}
+    else{g=t.match(/^\s*GR\s*(\d+)\s*(FR|ANG)\s*:?\s*/i);if(g){ev.gr=+g[1];t=g[2].toUpperCase()+' '+t.slice(g[0].length)}}
+    ev.n=t.split(/\n/).map(x=>x.trim()).filter(Boolean).join(' · ');
+    if(!ev.n)return;
+    ev.h=s!=null?f2(s)+(e!=null?'-'+f2(e):''):'';
+    out.push(ev)})})});
+ return out}
+function load(buf){
+ try{const wb=XLSX.read(buf,{type:'array',cellDates:true});const ev=parseWb(wb);
+  if(!ev.length){$('#msg').innerHTML='<span style="color:var(--red)">Aucun cours détecté (format de grille attendu : jours en colonnes, dates sous les jours).</span>';return}
+  const manual=S.events.filter(e=>e.man);S.events=ev.concat(manual);S.last=new Date().toLocaleString('fr-FR');save();setTimeout(()=>schedule(),0);
+  $('#msg').innerHTML=`<span style="color:var(--grn)">${ev.length} créneaux importés (${wb.SheetNames.length} feuilles).</span>`;render()}
+ catch(err){$('#msg').innerHTML='<span style="color:var(--red)">Lecture impossible : '+esc(err.message)+'</span>'}}
+$('#fi').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>load(new Uint8Array(r.result));r.readAsArrayBuffer(f)};
+$('#fetchb').onclick=async()=>{const u=$('#url').value.trim();if(!u)return;S.url=u;save();
+ try{const r=await fetch(u);if(!r.ok)throw new Error('HTTP '+r.status);load(new Uint8Array(await r.arrayBuffer()))}
+ catch(e){$('#msg').innerHTML='<span style="color:var(--red)">Bloqué (CORS/connexion). Télécharge le fichier et utilise le sélecteur ci-dessus.</span>'}};
+
+$('#exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='tryhard-backup.json';a.click()};
+$('#imp').onclick=()=>{const i=document.createElement('input');i.type='file';i.accept='.json';i.onchange=()=>{const r=new FileReader();r.onload=()=>{try{S=Object.assign(S,JSON.parse(r.result));save();render()}catch(e){alert('JSON invalide')}};r.readAsText(i.files[0])};i.click()};
+$('#rst').onclick=()=>{if(confirm('Tout effacer ?')){S={events:[],tasks:[],mods:[],log:{},url:'',last:'',td:1,gr:1};save();render()}};
+render();
+// ---- Rappels ----
+if(!S.topic){const a=new Uint8Array(8);crypto.getRandomValues(a);S.topic='tryhard-'+[...a].map(x=>(x%36).toString(36)).join('');save()}
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+const R=[[420,'Réveil','Check ton EDT du jour'],[1065,'Repos','17:45-19:15 repos'],[1155,'Biblio','Travail à la biblio jusqu\'à 22:00'],[1320,'Dîner','22:00-22:45'],[1365,'Sommeil','Prépare-toi, dodo à 23:00']];
+function items(){
+ const out=[];
+ for(let o=0;o<3;o++){const d=new Date();d.setDate(d.getDate()+o);const ds=iso(d);
+  const at=m=>{const x=new Date(d);x.setHours(0,m,0,0);return x.getTime()};
+  S.events.filter(e=>e.d===ds&&e.s!=null&&(e.td==null||e.td==S.td)&&(e.gr==null||e.gr==S.gr)).forEach(e=>out.push({k:'e'+ds+e.s+e.n.slice(0,20),at:at(e.s-S.lead),t:'EDT '+e.h,m:e.n}));
+  R.forEach(r=>out.push({k:'r'+ds+r[0],at:at(r[0]),t:r[1],m:r[2]}))}
+ return out}
+function notify(t,m){try{navigator.serviceWorker.ready.then(r=>r.showNotification(t,{body:m,icon:'icon-192.png',badge:'icon-192.png',vibrate:[120,60,120]}))}catch(e){}}
+const post=o=>fetch('https://ntfy.sh',{method:'POST',body:JSON.stringify(Object.assign({topic:S.topic},o))});
+async function schedule(){
+ if(!S.ntfy)return;const now=Date.now();
+ for(const k in S.sent)if(S.sent[k]<now-864e5)delete S.sent[k];
+ for(const x of items()){
+  if(S.sent[x.k]||x.at<now+15e3||x.at>now+70*36e5)continue;
+  try{const r=await post({title:x.t,message:x.m,delay:Math.round((x.at-now)/1000)+'s'});if(r.ok)S.sent[x.k]=x.at}catch(e){break}}
+ save()}
+setInterval(()=>{if(!S.local||S.ntfy||Notification.permission!=='granted')return;const now=Date.now();
+ items().forEach(x=>{if(x.at<=now&&x.at>now-9e4&&!S.fired[x.k]){S.fired[x.k]=1;notify(x.t,x.m)}});
+ for(const k in S.fired)if(!/^[er]/.test(k)||k.slice(1,11)<iso(new Date(Date.now()-864e5)))delete S.fired[k];save()},20000);
+const st=()=>{$('#nst').textContent=('Notification' in window?'permission : '+Notification.permission:'notifs non supportées')+' | locales '+(S.local?'ON':'OFF')+' | ntfy '+(S.ntfy?'ON':'OFF')};
+$('#lead').value=S.lead;$('#topic').textContent=S.topic;st();
+$('#lead').onchange=()=>{S.lead=Math.max(0,+$('#lead').value||0);save()};
+$('#nloc').onclick=async()=>{if(!('Notification' in window)){st();return}
+ const p=await Notification.requestPermission();S.local=p==='granted'?1:0;if(S.local)S.ntfy=0;save();st();if(S.local)notify('Test','Les notifications locales fonctionnent')};
+$('#nntfy').onclick=()=>{S.ntfy=S.ntfy?0:1;if(S.ntfy)S.local=0;save();st();schedule()};
+$('#ntest').onclick=()=>{if(S.ntfy)post({title:'Test',message:'ntfy fonctionne'}).catch(()=>{});else notify('Test','Notification de test')};
+schedule();
+</script>
+</body>
+</html>
